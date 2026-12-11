@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orchard Plant Calculator – how many fruit plants fit in your land (katha, bigha, acre)</title>
+<meta name="description" content="Free orchard plant calculator for India. Enter your land in katha, bigha, decimal, acre or square feet, pick mango, guava, lemon, papaya or other fruit, and get the number of plants and spacing.">
+<style>
+:root{--brand:#2E7D32;--brand2:#E08A00;--ink:#1f2333;--muted:#5f6368;--line:#e3e5ea;--bg:#f6f8f6;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.gt{max-width:880px;margin:0 auto;padding:20px 16px 40px}
+.gt h1{font-size:1.7rem;line-height:1.25;margin:.2em 0 .3em;color:var(--brand)}
+.gt .lead{color:var(--muted);margin:0 0 18px}
+.gt .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
+.gt label{display:block;font-weight:600;font-size:.92rem;margin:0 0 6px}
+.gt .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.gt input,.gt select{width:100%;padding:10px 12px;font:inherit;border:1px solid #cfd4dc;border-radius:9px;background:#fff}
+.gt input:focus,.gt select:focus{outline:2px solid var(--brand);outline-offset:1px}
+.gt .seg{display:flex;gap:8px;flex-wrap:wrap}.gt .seg label{font-weight:500;display:flex;gap:6px;align-items:center;border:1px solid #cfd4dc;border-radius:9px;padding:8px 12px;cursor:pointer;margin:0}
+.gt .seg input{width:auto}
+.gt .big{font-size:2.4rem;font-weight:800;color:var(--brand);line-height:1.1}
+.gt .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:10px}
+.gt .stat{background:#f3f7f3;border-radius:10px;padding:10px 12px}.gt .stat b{display:block;font-size:1.25rem}
+.gt .note{font-size:.88rem;color:var(--muted)}
+.gt svg{width:100%;height:auto;max-height:320px;background:#fbfdf9;border:1px dashed #cfe3cf;border-radius:10px}
+.gt table{width:100%;border-collapse:collapse;font-size:.92rem}.gt th,.gt td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+.gt a{color:var(--brand)}
+.gt .shop{display:flex;gap:10px;flex-wrap:wrap}.gt .btn{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:9px}
+.gt .btn.alt{background:var(--brand2)}
+.gt .hide{display:none}
+@media print{.gt .noprint{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="gt" id="orchard-tool">
+  <h1>Orchard Plant Calculator</h1>
+  <p class="lead">Find out how many fruit plants fit in your land. Enter the land size in katha, bigha, decimal, acre or square feet, choose a fruit, and see the number of plants, spacing and a layout plan.</p>
+
+  <div class="card">
+    <div class="seg" role="radiogroup" aria-label="How do you know your land size?">
+      <label><input type="radio" name="mode" value="area" checked> I know the area</label>
+      <label><input type="radio" name="mode" value="lw"> I know length × width</label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <div id="areaBox"><label for="area">Land area</label><input id="area" type="number" min="0" step="any" value="1" inputmode="decimal"></div>
+      <div id="unitBox"><label for="unit">Unit</label>
+        <select id="unit">
+          <option value="720">Katha (West Bengal, 720 sq ft)</option>
+          <option value="14400" selected>Bigha (West Bengal, 14,400 sq ft)</option>
+          <option value="435.6">Decimal / Shatak (435.6 sq ft)</option>
+          <option value="43560">Acre (43,560 sq ft)</option>
+          <option value="107639.1">Hectare</option>
+          <option value="1">Square feet</option>
+          <option value="10.7639">Square metre</option>
+        </select></div>
+      <div id="lBox" class="hide"><label for="len">Length (feet)</label><input id="len" type="number" min="0" step="any" value="120" inputmode="decimal"></div>
+      <div id="wBox" class="hide"><label for="wid">Width (feet)</label><input id="wid" type="number" min="0" step="any" value="120" inputmode="decimal"></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <div><label for="crop">Fruit plant</label><select id="crop"></select></div>
+      <div><label for="rs">Row spacing (m)</label><input id="rs" type="number" min="0.3" step="0.1"></div>
+      <div><label for="ps">Plant spacing (m)</label><input id="ps" type="number" min="0.3" step="0.1"></div>
+      <div><label for="layout">Layout</label>
+        <select id="layout"><option value="square">Square / rectangle</option><option value="tri">Triangle (hexagonal)</option></select></div>
+    </div>
+    <p class="note" id="srcNote"></p>
+  </div>
+
+  <div class="card" aria-live="polite">
+    <div class="big" id="outPlants">–</div>
+    <div>plants of <b id="outCrop"></b></div>
+    <div class="stats">
+      <div class="stat"><span class="note">Land area</span><b id="outArea">–</b></div>
+      <div class="stat"><span class="note">Area per plant</span><b id="outPer">–</b></div>
+      <div class="stat"><span class="note">Plants per bigha</span><b id="outBigha">–</b></div>
+      <div class="stat"><span class="note">Plants per acre</span><b id="outAcre">–</b></div>
+    </div>
+    <p class="note" id="outLayout"></p>
+    <div id="planWrap"><svg id="plan" viewBox="0 0 400 260" role="img" aria-label="Planting layout preview"></svg>
+    <p class="note">Layout preview (not to scale for very large land). Dots are plants, centred in the plot.</p></div>
+    <p class="note" id="pitNote"></p>
+  </div>
+
+  <div class="card noprint" id="shopBox">
+    <b>Buy grafted fruit plants online</b>
+    <p class="note">Healthy fruit plants delivered across India.</p>
+    <div class="shop">
+      <a class="btn" href="https://krisikart.com/product-category/fruits-plant/" data-site="krisikart.com">Fruit plants at Krisikart</a>
+      <a class="btn alt" href="https://nursery-plant.com/product-category/fruit-plant/" data-site="nursery-plant.com">Fruit plants at Nursery Plant</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <b>Recommended spacing (TNAU Agritech portal)</b>
+    <table id="specTable"><thead><tr><th>Fruit</th><th>Spacing</th><th>Pit size</th></tr></thead><tbody></tbody></table>
+    <p class="note">Spacing for mango, guava, acid lime, papaya, banana, pomegranate, aonla, jackfruit and sapota from the <a href="https://agritech.tnau.ac.in/horticulture/horti_fruits.html" rel="nofollow noopener" target="_blank">TNAU Agritech portal</a>; coconut from <a href="https://agritech.tnau.ac.in/horticulture/horti_pcrops_coconut_spacing.html" rel="nofollow noopener" target="_blank">TNAU coconut spacing</a>. Local practice, variety and soil can change the best spacing — check with your local Krishi Vigyan Kendra for large plantings. Land units: West Bengal standard (1 bigha = 20 katha = 14,400 sq ft); other states use different bigha sizes.</p>
+  </div>
+</div>
+<script>
+(function(){
+  // spacing presets in metres: [row, plant, label, pit, source note]
+  var C=[
+    ["mango","Mango (conventional)",10,10,"1 × 1 × 1 m","TNAU: 7–10 m either way"],
+    ["mango-hdp","Mango (high density)",5,5,"1 × 1 × 1 m","TNAU: 5 × 5 m, about 400 plants/ha"],
+    ["guava","Guava",6,6,"45 × 45 × 45 cm","TNAU: 5–6 m either way"],
+    ["lemon","Lemon / acid lime (Kagzi nimbu)",6,6,"75 × 75 × 75 cm","TNAU acid lime: 5–6 m"],
+    ["sapota","Sapota / chiku",8,8,"—","TNAU: 8 × 8 m, about 156 plants/ha"],
+    ["sapota-hdp","Sapota / chiku (high density)",8,4,"—","TNAU: 8 × 4 m, about 312 plants/ha"],
+    ["jackfruit","Jackfruit (kathal)",8,8,"1 × 1 × 1 m","TNAU: 8 × 8 m"],
+    ["amla","Amla (aonla)",6,6,"1 × 1 m or 1.25 × 1.25 m","TNAU: 6 × 6 m"],
+    ["pomegranate","Pomegranate (anar)",3,3,"60 × 60 × 60 cm","TNAU: 2.5–3 m either way"],
+    ["papaya","Papaya",1.8,1.8,"45 × 45 × 45 cm","TNAU: 1.8 m either way"],
+    ["banana","Banana (Robusta / Nendran)",1.8,1.8,"—","TNAU: 1.8 × 1.8 m, 3,080 plants/ha"],
+    ["banana-dc","Banana (Dwarf Cavendish)",1.5,1.5,"—","TNAU: 1.5 × 1.5 m, 4,440 plants/ha"],
+    ["coconut","Coconut",7.5,7.5,"3 × 3 × 3 ft","TNAU: 7.5 × 7.5 m (25 × 25 ft), 175 plants/ha"],
+    ["custom","Other / custom spacing",5,5,"—","Enter your own spacing"]
+  ];
+  var $=function(id){return document.getElementById(id)};
+  var M2FT=10.7639, root=$("orchard-tool");
+  var sel=$("crop"), tb=document.querySelector("#specTable tbody");
+  C.forEach(function(c){var o=document.createElement("option");o.value=c[0];o.textContent=c[1];sel.appendChild(o);
+    if(c[0]!=="custom"){var tr=document.createElement("tr");tr.innerHTML="<td>"+c[1]+"</td><td>"+c[2]+" × "+c[3]+" m</td><td>"+c[4]+"</td>";tb.appendChild(tr);}});
+  var q=new URLSearchParams(location.search); if(q.get("crop"))sel.value=q.get("crop");
+  function preset(){var c=C.find(function(x){return x[0]===sel.value});$("rs").value=c[2];$("ps").value=c[3];$("srcNote").textContent="Spacing source: "+c[5]+".";}
+  function fmt(n,d){return n.toLocaleString("en-IN",{maximumFractionDigits:d==null?0:d})}
+  function calc(){
+    var mode=document.querySelector('input[name=mode]:checked').value;
+    ["areaBox","unitBox"].forEach(function(i){$(i).classList.toggle("hide",mode!=="area")});
+    ["lBox","wBox"].forEach(function(i){$(i).classList.toggle("hide",mode!=="lw")});
+    var r=parseFloat($("rs").value)||0,p=parseFloat($("ps").value)||0,tri=$("layout").value==="tri";
+    var sqft,L,W,n,rows,cols;
+    if(mode==="area"){sqft=(parseFloat($("area").value)||0)*parseFloat($("unit").value);var side=Math.sqrt(sqft);L=W=side;}
+    else{L=parseFloat($("len").value)||0;W=parseFloat($("wid").value)||0;sqft=L*W;}
+    var m2=sqft/M2FT, Lm=L/3.28084, Wm=W/3.28084;
+    if(!(r>0&&p>0&&m2>0)){$("outPlants").textContent="–";return;}
+    var rowGap=tri?r*0.866:r; // triangular: rows closer, alternate rows offset
+    var perPlant=tri?p*p*0.866:r*p;
+    rows=Math.max(0,Math.floor(Wm/rowGap));cols=Math.max(0,Math.floor(Lm/p));
+    n=0;for(var i=0;i<rows;i++){n+=tri&&(i%2)?Math.max(0,Math.floor((Lm-p/2)/p)):cols;}
+    var byArea=Math.floor(m2/perPlant);
+    $("outPlants").textContent=fmt(byArea);
+    $("outCrop").textContent=sel.options[sel.selectedIndex].text+" at "+(tri?p+" m triangle":r+" × "+p+" m");
+    $("outArea").textContent=fmt(sqft)+" sq ft ("+fmt(m2,1)+" m²)";
+    $("outPer").textContent=fmt(perPlant,1)+" m²";
+    $("outBigha").textContent="≈ "+fmt(14400/M2FT/perPlant);
+    $("outAcre").textContent="≈ "+fmt(4046.86/perPlant);
+    $("outLayout").textContent="Standard formula: land area ÷ area per plant (the way plants per hectare are quoted). If you plant in straight rows and keep half a spacing from every boundary, "+(mode==="area"?"a square plot":"your plot")+" fits "+fmt(n)+" plants ("+rows+" rows"+(tri?", alternate rows offset":" × "+cols)+") – small plots lose more to the edges.";
+    var c=C.find(function(x){return x[0]===sel.value});
+    $("pitNote").textContent=c[4]!=="—"?"Pit size for "+c[1].split(" (")[0].toLowerCase()+": "+c[4]+" (TNAU). Fill pits with topsoil mixed with well-rotted manure before planting.":"";
+    draw(Lm,Wm,r,p,tri,rows,cols);
+  }
+  function draw(Lm,Wm,r,p,tri,rows,cols){
+    var svg=$("plan"),Wv=400,Hv=260,pad=10,s=Math.min((Wv-2*pad)/Lm,(Hv-2*pad)/Wm),w=Lm*s,h=Wm*s,ox=(Wv-w)/2,oy=(Hv-h)/2,out=[];
+    out.push('<rect x="'+ox+'" y="'+oy+'" width="'+w+'" height="'+h+'" fill="#eef6ec" stroke="#2E7D32" stroke-width="1.5"/>');
+    var rowGap=tri?r*0.866:r,drawn=0,maxDots=900;
+    var ry=(Wm-(rows-1)*rowGap)/2,cx0=(Lm-(cols-1)*p)/2;
+    for(var i=0;i<rows&&drawn<maxDots;i++){var off=cx0+(tri&&(i%2)?p/2:0),y=oy+(ry+i*rowGap)*s;
+      for(var x=off;x<=Lm-p/2+1e-6&&drawn<maxDots;x+=p){out.push('<circle cx="'+(ox+x*s).toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+Math.max(1.2,Math.min(6,p*s/3)).toFixed(1)+'" fill="#2E7D32"/>');drawn++;}}
+    if(drawn>=maxDots)out.push('<text x="'+(Wv/2)+'" y="'+(Hv-4)+'" font-size="11" text-anchor="middle" fill="#5f6368">preview shows the first '+maxDots+' plants</text>');
+    svg.innerHTML=out.join("");
+  }
+  // site-aware shop links: on a site page keep only that site's button
+  var host=location.hostname.replace(/^www\./,"");
+  document.querySelectorAll("#shopBox [data-site]").forEach(function(a){if(/krisikart\.com|nursery-plant\.com/.test(host)&&a.dataset.site!==host)a.remove();});
+  sel.addEventListener("change",function(){preset();calc();});
+  root.addEventListener("input",calc);root.addEventListener("change",calc);
+  preset();calc();
+})();
+</script>
+</body>
+</html>
